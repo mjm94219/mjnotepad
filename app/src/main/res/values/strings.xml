@@ -1,0 +1,33 @@
+<resources>
+    <string name="app_name">MJ-Notepad</string>
+    <string name="menu">Menu</string>
+    <string name="file_new">New</string>
+    <string name="file_open">Open</string>
+    <string name="file_save">Save</string>
+    <string name="file_save_as">Save As…</string>
+    <string name="edit_cut">Cut</string>
+    <string name="edit_copy">Copy</string>
+    <string name="edit_paste">Paste</string>
+    <string name="edit_select_word">Select Word</string>
+    <string name="edit_select_all">Select All</string>
+    <string name="settings">Settings</string>
+    <string name="navigate_back">Navigate back</string>
+    <string name="setting_font_size">Font Size: %d sp</string>
+    <string name="setting_font_family">Font Family</string>
+    <string name="setting_theme">Theme</string>
+    <string name="save_changes_title">Unsaved Changes</string>
+    <string name="save_changes_message">Do you want to save your changes before quitting?</string>
+    <string name="save">Save</string>
+    <string name="discard">Discard &amp; New</string>
+    <string name="quit_without_saving">Quit Without Saving</string>
+    <string name="back">Back</string>
+    <string name="about">About</string>
+    <string name="about_description">
+        A simple and modern Notepad app built with Jetpack Compose.
+        Features:
+        - Create, open, save, and edit text files
+        - Copy, cut, paste, and select text
+        - Settings for font customization
+    </string>
+    <string name="about_title">About Notepad</string>
+</resources>
