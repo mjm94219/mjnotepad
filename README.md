@@ -21,7 +21,7 @@ MJ-Notepad is a modern, professional-grade Notepad / Text Editor application for
     - Leverages `libs.versions.toml` for streamlined dependency management.
 - **Comprehensive Testing**:
     - Unit tests for ViewModels using JUnit and Mockito.
-    - UI tests for Composables.
+    - UI tests for Composable.
 
 ## 🏗️ Architecture
 
