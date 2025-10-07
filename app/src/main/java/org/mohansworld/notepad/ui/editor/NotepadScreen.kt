@@ -7,7 +7,9 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -32,12 +34,14 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.launch
 import org.mohansworld.notepad.R
@@ -70,6 +74,14 @@ fun NotepadScreen(
     val clipboardManager = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
 
     var showSaveDialog by remember { mutableStateOf(false) }
+
+    // ADDED: State to hold the current, zoomable font size.
+    var dynamicFontSize by remember { mutableStateOf(uiState.settings.fontSize) }
+
+    // ADDED: This effect syncs our dynamic font size with the settings.
+    LaunchedEffect(uiState.settings.fontSize) {
+        dynamicFontSize = uiState.settings.fontSize
+    }
 
     // Launchers for file operations
     val openDocumentLauncher = rememberLauncherForActivityResult(
@@ -191,21 +203,34 @@ fun NotepadScreen(
                 .fillMaxSize()
                 .padding(paddingValues)
         ) {
-            TextField(
-                value = uiState.textFieldValue,
-                onValueChange = { viewModel.onTextChanged(it) },
-                modifier = Modifier.fillMaxSize(),
-                textStyle = TextStyle(
-                    fontFamily = uiState.settings.fontFamily,
-                    fontSize = uiState.settings.fontSize
-                ),
-                colors = TextFieldDefaults.colors(
-                    focusedContainerColor = Color.Transparent,
-                    unfocusedContainerColor = Color.Transparent,
-                    focusedIndicatorColor = Color.Transparent,
-                    unfocusedIndicatorColor = Color.Transparent
+            // MODIFIED: Wrapped the TextField in a Box to apply the gesture detector
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .pointerInput(Unit) {
+                        detectTransformGestures { _, _, zoom, _ ->
+                            val newSize = (dynamicFontSize.value * zoom)
+                            // Coerce (clamp) the value to prevent it from becoming too small or large
+                            dynamicFontSize = newSize.coerceIn(10f, 50f).sp
+                        }
+                    }
+            ) {
+                TextField(
+                    value = uiState.textFieldValue,
+                    onValueChange = { viewModel.onTextChanged(it) },
+                    modifier = Modifier.fillMaxSize(),
+                    textStyle = TextStyle(
+                        fontFamily = uiState.settings.fontFamily,
+                        fontSize = dynamicFontSize // MODIFIED: Use the dynamic font size state here
+                    ),
+                    colors = TextFieldDefaults.colors(
+                        focusedContainerColor = Color.Transparent,
+                        unfocusedContainerColor = Color.Transparent,
+                        focusedIndicatorColor = Color.Transparent,
+                        unfocusedIndicatorColor = Color.Transparent
+                    )
                 )
-            )
+            }
         }
 
         // Save Changes Dialog
